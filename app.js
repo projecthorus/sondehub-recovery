@@ -161,9 +161,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     if (selectedType?.id === "dfm17") {
-      const dfmPattern = /^[0-9]{5}-[0-9]{6}$/;
+      const dfmPattern = /^(?:[0-9]{8}|[0-9]{5}-[0-9]{6})$/;
       if (!dfmPattern.test(serial)) {
-        return { valid: false, message: "DFM17 serials look like AABBB-CCCCCC (dash included)." };
+        return { valid: false, message: "DFM17 serials must be 8 digits or use the AABBB-CCCCCC format (dash included)." };
       }
     }
     if (selectedType?.id === "dfm09") {
@@ -371,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applySerialInputFormat(typeId) {
     if (typeId === "dfm17") {
-      serialInput.placeholder = "AABBB-CCCCCC";
+      serialInput.placeholder = "8 digits or AABBB-CCCCCC";
       serialInput.maxLength = 12;
     } else if (typeId === "dfm09") {
       serialInput.placeholder = "6-digit serial";
@@ -400,7 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     serialHint.classList.remove("hidden");
     if (type?.id === "dfm17") {
-      serialHint.innerHTML = `DFM17 serial numbers are located on a sticker on the side of the sonde. Enter the full serial number including the dash. <br><img src="img/serials/dfm17_overview.jpg" alt="DFM17 serial location" style="max-width: 100%; border-radius: 6px; margin-top: 8px;">`;
+      serialHint.innerHTML = `DFM17 serial numbers are located on a sticker on the side of the sonde. Enter the full serial number including the dash, or the 8-digit serial number shown on SondeHub. <br><img src="img/serials/dfm17_overview.jpg" alt="DFM17 serial location" style="max-width: 100%; border-radius: 6px; margin-top: 8px;">`;
       return;
     }
     if (type?.id === "rs41") {
@@ -691,6 +691,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function formatDfmSerial(value) {
     const digits = value.replace(/\D/g, "").slice(0, 11);
+    if (digits.length <= 8) return digits;
     const first = digits.slice(0, 5);
     const last = digits.slice(5, 11);
     return last ? `${first}-${last}` : first;
