@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const submitBtn = document.getElementById("submitBtn");
 
   let selectedType = null;
+  let serialFromUrl = false;
   let suppressSerialHint = false;
   let map;
   let marker;
@@ -120,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function selectType(type, card) {
     selectedType = type;
+    serialFromUrl = false;
     serialInput.value = "";
     serialInput.classList.remove("input-error");
     applySerialInputFormat(type.id);
@@ -154,6 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function validateSerial(serial) {
     if (!serial) return { valid: false, message: "Please enter a serial number before looking it up." };
+    if (serialFromUrl) return { valid: true, message: "" };
     if (selectedType?.id === "rs41" || selectedType?.id === "rs92") {
       const rs41Pattern = /^[A-Za-z][0-9]{7}$/;
       if (!rs41Pattern.test(serial)) {
@@ -730,6 +733,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     serialInput.value = serialParam.trim();
+    serialFromUrl = true;
     setTimeout(() => scrollIntoView(document.getElementById("serialInput")), 0);
     setTimeout(() => lookupSerial(), 0);
   }
@@ -830,6 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   serialInput.addEventListener("input", () => {
+    serialFromUrl = false;
     if (selectedType?.id === "dfm17") {
       serialInput.value = formatDfmSerial(serialInput.value);
     } else if (selectedType?.id === "m10" || selectedType?.id === "m20") {
