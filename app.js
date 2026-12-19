@@ -202,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
     serialInput.classList.remove("input-error");
     const lookupSerialValue = normalizeSerial(serial);
 
-    lookupStatus.textContent = `Looking up ${lookupSerialValue} in SondeHub… (This can take a while)`;
+    lookupStatus.textContent = `Looking up ${lookupSerialValue} in SondeHub… (Please hold, your recovery is important to us!)`;
     lookupStatus.className = "status-line loading";
 
     let hasExistingRecovery = false;
@@ -595,6 +595,47 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  const nameInput = document.getElementById("nameInput");
+  const emailInput = document.getElementById("emailInput");
+  const reporterKey = "sondehubRecoveryReporter";
+  let detailsVersion = 0;
+
+  function loadReporterDetails() {
+    try {
+      const details = JSON.parse(localStorage.getItem(reporterKey));
+      if (details && typeof details.name === "string" && typeof details.email === "string") {
+        nameInput.value = details.name;
+        emailInput.value = details.email;
+      }
+    } catch {
+      // Storage may be unavailable or contain invalid JSON.
+    }
+  }
+
+  function saveReporterDetails(payload) {
+    try {
+      localStorage.setItem(reporterKey, JSON.stringify({
+        name: payload.recovered_by,
+        email: payload.contact_email || ""
+      }));
+    } catch {
+      // Storage failures should not affect recovery reports.
+    }
+  }
+
+  function forgetReporterDetails() {
+    detailsVersion++; // Ignore any submissions still in flight.
+    nameInput.value = "";
+    emailInput.value = "";
+    nameInput.focus();
+    try {
+      localStorage.removeItem(reporterKey);
+    } catch {
+      submitStatus.textContent = "Fields cleared, but could not remove saved details from this browser.";
+      submitStatus.className = "status-line error-text";
+    }
+  }
+
   function preparePayload() {
     const serial = serialInput.value.trim();
     if (!selectedType) {
@@ -614,8 +655,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const recovered = recoveryForm.recovered.value === "yes";
     const planned = !recovered && recoveryForm.planned.value === "yes";
-    const name = document.getElementById("nameInput").value.trim();
-    const email = document.getElementById("emailInput").value.trim();
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
     const notes = document.getElementById("notesInput").value.trim();
 
     if (!name) {
@@ -650,6 +691,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const submittedVersion = detailsVersion;
     submitStatus.textContent = "Submitting recovery report to SondeHub…";
     submitStatus.className = "status-line loading";
 
@@ -665,6 +707,7 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error(message || "Failed to submit recovery report.");
       }
 
+      if (submittedVersion === detailsVersion) saveReporterDetails(result.payload);
       submitStatus.textContent = "Reported successfully. Thank you for contributing!";
       submitStatus.className = "status-line success-text";
     } catch (err) {
@@ -852,6 +895,8 @@ document.addEventListener("DOMContentLoaded", () => {
   latInput.addEventListener("change", handleCoordinateInput);
   lonInput.addEventListener("change", handleCoordinateInput);
   useLocationBtn.addEventListener("click", useMyLocation);
+  loadReporterDetails();
+  //document.getElementById("forgetDetails").addEventListener("click", forgetReporterDetails);
   recoveryForm.addEventListener("submit", submitRecovery);
   Array.from(recoveryForm.recovered).forEach((input) => {
     input.addEventListener("change", togglePlannedVisibility);

@@ -249,6 +249,17 @@ button:hover {
   box-shadow: 0 10px 25px rgba(0, 163, 211, 0.18);
   background: linear-gradient(135deg, rgba(0, 163, 211, 0.18), rgba(0, 163, 211, 0.06));
 }
+#forgetDetails {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: #006d90;
+  font: inherit;
+  text-decoration: underline;
+}
+#forgetDetails:focus-visible { outline: 2px solid var(--accent); }
 button.secondary {
   border-color: var(--border);
   background: #ffffff;
